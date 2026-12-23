@@ -1,9 +1,28 @@
-import express from "express";
+import cookieParser from "cookie-parser";
+import express, { type ErrorRequestHandler } from "express";
+import { prisma } from "./lib/prisma.js";
+import { authRouter } from "./routes/auth.js";
 
 export const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 
-app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", brand: "Larasa" });
+app.get("/api/health", async (_req, res) => {
+  const users = await prisma.user.count();
+  res.json({ status: "ok", brand: "Larasa", users });
 });
+
+app.use("/api/auth", authRouter);
+
+const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  if (err.code === "P2002") {
+    res.status(409).json({ message: "Email sudah terdaftar" });
+    return;
+  }
+  const status = err.status ?? 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({ message: status === 500 ? "Server error" : "Request tidak valid" });
+};
+
+app.use(errorHandler);
