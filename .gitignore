@@ -1,0 +1,31 @@
+# dependencies & build
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# environment
+.env
+.env.*
+!.env.example
+*.local
+
+# logs
+*.log
+
+# Prisma generated client
+backend/src/generated/
+
+# folder AI tools
+.windsurf/
+.claude/
+.agents/
+
+# editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
