@@ -1,22 +1,19 @@
-import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import { useAuth } from "./auth/useAuth";
+import AuthPage from "./pages/AuthPage";
+import HomePage from "./pages/HomePage";
 
 export default function App() {
-  const [status, setStatus] = useState("memuat...");
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then((data: { status: string }) => setStatus(data.status))
-      .catch(() => setStatus("backend tidak terhubung"));
-  }, []);
+  if (loading) return <p>Memuat...</p>;
 
   return (
-    <main>
-      <h1>Larasa</h1>
-      <p>Status API: {status}</p>
-    </main>
+    <Routes>
+      <Route path="/" element={user ? <HomePage /> : <Navigate to="/login" replace />} />
+      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+      <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
