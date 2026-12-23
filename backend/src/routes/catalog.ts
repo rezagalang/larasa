@@ -73,6 +73,11 @@ catalogRouter.put("/products/:id", requireAuth, requireAdmin, async (req, res) =
 });
 
 catalogRouter.delete("/products/:id", requireAuth, requireAdmin, async (req, res) => {
-  await prisma.product.delete({ where: { id: String(req.params.id) } });
+  const id = String(req.params.id);
+  if (await prisma.orderItem.count({ where: { productId: id } })) {
+    res.status(409).json({ message: "Produk sudah pernah dipesan" });
+    return;
+  }
+  await prisma.product.delete({ where: { id } });
   res.status(204).end();
 });

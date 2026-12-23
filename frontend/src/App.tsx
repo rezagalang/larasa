@@ -3,6 +3,8 @@ import { useAuth } from "./auth/useAuth";
 import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/HomePage";
 import AdminPage from "./pages/AdminPage";
+import CartPage from "./pages/CartPage";
+import OrdersPage from "./pages/OrdersPage";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -19,6 +21,8 @@ export default function App() {
         path="/admin"
         element={user?.role === "ADMIN" ? <AdminPage /> : <Navigate to="/" replace />}
       />
+      <Route path="/cart" element={user ? <CartPage /> : <Navigate to="/login" replace />} />
+      <Route path="/orders" element={user ? <OrdersPage /> : <Navigate to="/login" replace />} />
     </Routes>
   );
 }

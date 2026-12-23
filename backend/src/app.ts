@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from "express";
 import { prisma } from "./lib/prisma.js";
 import { authRouter } from "./routes/auth.js";
 import { catalogRouter } from "./routes/catalog.js";
+import { orderRouter } from "./routes/orders.js";
 
 export const app = express();
 
@@ -16,6 +17,7 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api", catalogRouter);
+app.use("/api", orderRouter);
 
 const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err.code === "P2002") {

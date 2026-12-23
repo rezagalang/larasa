@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { api } from "../lib/api";
 import { rupiah, type Product } from "../lib/types";
+import { addToCart } from "../lib/cart";
 
 export default function HomePage() {
   const { user, logout } = useAuth();
@@ -22,6 +23,9 @@ export default function HomePage() {
         Halo, {user?.name} {user?.role === "ADMIN" && <Link to="/admin">Admin</Link>}{" "}
         <button onClick={logout}>Keluar</button>
       </p>
+      <p>
+        <Link to="/cart">Keranjang</Link> | <Link to="/orders">Pesanan</Link>
+      </p>
       {error && <p role="alert">{error}</p>}
       <div className="grid">
         {products.map((p) => (
@@ -31,6 +35,9 @@ export default function HomePage() {
             <p>{p.category.name}</p>
             <strong>{rupiah(p.price)}</strong>
             <p>{p.stock > 0 ? `Stok ${p.stock}` : "Habis"}</p>
+            <button disabled={p.stock === 0} onClick={() => addToCart(p)}>
+              + Keranjang
+            </button>
           </article>
         ))}
       </div>
