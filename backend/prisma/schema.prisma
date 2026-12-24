@@ -51,13 +51,13 @@ model Product {
   slug        String   @unique
   description String
   price       Int
-  stock       Int      @default(0)
   imageUrl    String?
   categoryId  String
   category    Category @relation(fields: [categoryId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   orderItems  OrderItem[]
+  variants    ProductVariant[]
 
   @@index([categoryId])
 }
@@ -92,4 +92,20 @@ model OrderItem {
   name      String
   price     Int
   quantity  Int
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+  size      String?
+  color     String?
+}
+
+model ProductVariant {
+  id         String      @id @default(uuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size       String
+  color      String
+  stock      Int         @default(0)
+  orderItems OrderItem[]
+
+  @@unique([productId, size, color])
 }

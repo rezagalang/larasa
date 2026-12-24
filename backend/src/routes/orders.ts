@@ -9,11 +9,11 @@ class OrderError extends Error {}
 
 const orderSchema = z.object({
   address: z.string().trim().min(10).max(500),
-  items: z
-    .array(z.object({ productId: z.uuid(), quantity: z.number().int().min(1).max(99) }))
+    items: z
+    .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(99) }))
     .min(1)
     .max(50)
-    .refine((items) => new Set(items.map((i) => i.productId)).size === items.length, "Produk dobel"),
+    .refine((items) => new Set(items.map((i) => i.variantId)).size === items.length, "Produk dobel"),
 });
 
 const statusSchema = z.object({
@@ -33,22 +33,26 @@ orderRouter.post("/orders", requireAuth, async (req, res) => {
     return;
   }
   // urutan tetap supaya dua transaksi tidak saling mengunci
-  const items = input.data.items.sort((a, b) => a.productId.localeCompare(b.productId));
+  const items = input.data.items.sort((a, b) => a.variantId.localeCompare(b.variantId));
 
   try {
     const order = await prisma.$transaction(async (tx) => {
       const rows = [];
       let total = 0;
-      for (const { productId, quantity } of items) {
-        const { count } = await tx.product.updateMany({
-          where: { id: productId, stock: { gte: quantity } },
-          data: { stock: { decrement: quantity } },
+      for (const { variantId, quantity } of items) {
+        const { count } = await tx.productVariant.updateMany({
+            where: { id: variantId, stock: { gte: quantity } },
+            data: { stock: { decrement: quantity } },
         });
-        if (count !== 1) throw new OrderError("Stok tidak cukup atau produk sudah tidak ada");
-        const { name, price } = await tx.product.findUniqueOrThrow({ where: { id: productId } });
-        rows.push({ productId, name, price, quantity });
+        if (count !== 1) throw new OrderError("Stok tidak cukup atau varian sudah tidak ada");
+        const { size, color, product } = await tx.productVariant.findUniqueOrThrow({
+            where: { id: variantId },
+            include: { product: true },
+        });
+        const { id: productId, name, price } = product;
+        rows.push({ productId, variantId, name, size, color, price, quantity });
         total += price * quantity;
-      }
+        }
       if (total > 2_000_000_000) throw new OrderError("Total pesanan terlalu besar");
       return tx.order.create({
         data: {
@@ -95,11 +99,12 @@ orderRouter.patch("/orders/:id/status", requireAuth, requireAdmin, async (req, r
     if (count !== 1) return false;
     if (status === "CANCELLED") {
       for (const item of order.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { stock: { increment: item.quantity } },
+        if (!item.variantId) continue;
+        await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stock: { increment: item.quantity } },
         });
-      }
+        }
     }
     return true;
   });

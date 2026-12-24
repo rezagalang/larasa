@@ -33,13 +33,14 @@ export function refreshSession() {
 
 export async function api<T>(path: string, body?: object, method = "GET"): Promise<T> {
   const send = () => {
+    const isForm = body instanceof FormData;
     const headers: Record<string, string> = {};
-    if (body) headers["Content-Type"] = "application/json";
+    if (body && !isForm) headers["Content-Type"] = "application/json";
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
     return fetch(`/api${path}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
     });
   };
 

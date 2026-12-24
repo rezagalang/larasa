@@ -1,9 +1,17 @@
 import { useSyncExternalStore } from "react";
-import type { Product } from "./types";
+import type { Product, Variant } from "./types";
 
-export type CartItem = { productId: string; name: string; price: number; quantity: number };
+export type CartItem = {
+  variantId: string;
+  name: string;
+  size: string;
+  color: string;
+  price: number;
+  quantity: number;
+  stock: number;
+};
 
-const KEY = "larasa-cart";
+const KEY = "larasa-cart-v2";
 const listeners = new Set<() => void>();
 
 function load(): CartItem[] {
@@ -31,18 +39,20 @@ function subscribe(listener: () => void) {
 
 export const useCart = () => useSyncExternalStore(subscribe, () => items);
 
-export function addToCart({ id, name, price, stock }: Product) {
-  const current = items.find((i) => i.productId === id);
-  if (!current) save([...items, { productId: id, name, price, quantity: 1 }]);
-  else setQuantity(id, Math.min(current.quantity + 1, stock, 99));
-}
-
-export function setQuantity(productId: string, quantity: number) {
+export function setQuantity(variantId: string, quantity: number) {
   save(
     quantity < 1
-      ? items.filter((i) => i.productId !== productId)
-      : items.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
+      ? items.filter((i) => i.variantId !== variantId)
+      : items.map((i) =>
+          i.variantId === variantId ? { ...i, quantity: Math.min(quantity, i.stock, 99) } : i,
+        ),
   );
+}
+
+export function addToCart({ name, price }: Product, { id, size, color, stock }: Variant) {
+  const current = items.find((i) => i.variantId === id);
+  if (current) setQuantity(id, current.quantity + 1);
+  else save([...items, { variantId: id, name, size, color, price, stock, quantity: 1 }]);
 }
 
 export const clearCart = () => save([]);

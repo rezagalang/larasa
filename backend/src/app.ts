@@ -4,6 +4,7 @@ import { prisma } from "./lib/prisma.js";
 import { authRouter } from "./routes/auth.js";
 import { catalogRouter } from "./routes/catalog.js";
 import { orderRouter } from "./routes/orders.js";
+import { uploadRouter } from "./routes/upload.js";
 
 export const app = express();
 
@@ -18,8 +19,14 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api", catalogRouter);
 app.use("/api", orderRouter);
+app.use("/api/uploads", express.static("uploads"));
+app.use("/api", uploadRouter);
 
 const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  if (err.name === "MulterError") {
+    res.status(400).json({ message: "Upload gagal, maksimal 1 file 2 MB" });
+    return;
+  }
   if (err.code === "P2002") {
     res.status(409).json({ message: "Data sudah ada" });
     return;

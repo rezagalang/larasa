@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { api } from "../lib/api";
 import { rupiah } from "../lib/types";
@@ -11,7 +10,7 @@ type Order = {
   status: "PENDING" | "PAID" | "SHIPPED" | "COMPLETED" | "CANCELLED";
   createdAt: string;
   user: { name: string; email: string };
-  items: { id: string; name: string; price: number; quantity: number }[];
+  items: { id: string; name: string; size: string | null; color: string | null; price: number; quantity: number }[];
 };
 
 const actions: Record<Order["status"], Order["status"][]> = {
@@ -45,7 +44,6 @@ export default function OrdersPage() {
 
   return (
     <main>
-      <Link to="/">← Toko</Link>
       <h1>Pesanan</h1>
       {error && <p role="alert">{error}</p>}
       {orders.map((o) => (
@@ -61,7 +59,7 @@ export default function OrdersPage() {
           <ul>
             {o.items.map((i) => (
               <li key={i.id}>
-                {i.name} × {i.quantity} ({rupiah(i.price)})
+                {i.name} {i.size && `(${i.size} / ${i.color})`} × {i.quantity} ({rupiah(i.price)})
               </li>
             ))}
           </ul>
@@ -70,7 +68,7 @@ export default function OrdersPage() {
           </p>
           {user?.role === "ADMIN" &&
             actions[o.status].map((status) => (
-              <button key={status} onClick={() => changeStatus(o.id, status)}>
+              <button key={status} className="mr-2 rounded-md border px-3 py-1" onClick={() => changeStatus(o.id, status)}>
                 {status}
               </button>
             ))}

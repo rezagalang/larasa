@@ -1,14 +1,17 @@
-export type Category = { id: string; name: string };
+export type Category = { id: string; name: string; slug: string };
+
+export type Variant = { id: string; size: string; color: string; stock: number };
 
 export type Product = {
   id: string;
   name: string;
+  slug: string;
   description: string;
   price: number;
-  stock: number;
   imageUrl: string | null;
   categoryId: string;
   category: Category;
+  variants: Variant[];
 };
 
 export const rupiah = (value: number) =>
